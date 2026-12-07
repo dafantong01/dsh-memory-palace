@@ -22,7 +22,7 @@ try {
   assert.equal(newC.supersedes, a.item.id)
   assert.ok(!items.some((x) => x.id === b.item.id))
 
-  const recalled = recallTrivia(cfg, '事实', { limit: 5 })
+  const recalled = recallTrivia(cfg, '链路', { limit: 5 })
   assert.ok(recalled.some((x) => x.id === c.item.id))
   assert.ok(!recalled.some((x) => x.id === a.item.id))
   console.log('SUMMARY trivia-relink 8/8')
