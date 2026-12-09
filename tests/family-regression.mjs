@@ -394,7 +394,7 @@ test('renameFamilyDisplayName rejects child', () => {
     setupFamily(cwd)
     const r = family.renameFamilyDisplayName(cwd, 'C', 'Nope')
     assert.equal(r.ok, false)
-    assert.match(r.error, /母归属/)
+    assert.match(r.error, /本体/)
   } finally { cleanup(cwd) }
 })
 
