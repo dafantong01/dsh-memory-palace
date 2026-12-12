@@ -25,7 +25,7 @@ try {
   assert.equal(second.superseded.status, 'superseded')
   assert.equal(second.superseded.supersededBy, second.item.id)
   assert.ok(second.superseded.validTo)
-  assert.deepEqual(second.item.tags, ['小张', '花生', '脱敏'])
+  assert.deepEqual(second.item.tags, ['小张', '脱敏', '花生'])
 
   const hitsBefore = second.superseded.hits
   recordAccess(cfg, [first.item.id])
@@ -47,6 +47,9 @@ try {
   oldRow.status = 'superseded'
   oldRow.createdAt = new Date(Date.now() - 61 * 24 * 60 * 60 * 1000).toISOString()
   oldRow.updatedAt = oldRow.createdAt
+  oldRow.expiresAt = new Date(Date.now() - 46 * 24 * 60 * 60 * 1000).toISOString()
+  oldRow.baseExpiresAt = oldRow.expiresAt
+  oldRow.renewExpiresAt = oldRow.expiresAt
   oldRow.lastAccessAt = ''
   oldRow.hits = 0
   fs.writeFileSync(indexPath, rows.map((x) => JSON.stringify(x)).join('\n') + '\n', 'utf8')

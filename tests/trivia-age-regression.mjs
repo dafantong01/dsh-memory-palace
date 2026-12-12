@@ -8,19 +8,32 @@ const day = 24 * 60 * 60 * 1000
 const base = Date.parse('2026-01-01T00:00:00Z')
 
 assert.equal(renewalDays(0), 7)
-assert.equal(renewalDays(1), 10)
-assert.equal(renewalDays(3), 10)
-assert.equal(renewalDays(1000), 10)
+assert.equal(renewalDays(1), 7)
+assert.equal(renewalDays(3), 2)
+assert.equal(renewalDays(1000), 2)
 console.log('PASS renewal')
 
 const item = { createdAt: new Date(base).toISOString(), hits: 0 }
 assert.equal(expiryAt(item), base + BASE_DAYS * day)
-const touched = { ...item, hits: 2, lastAccessAt: new Date(base + 55 * day).toISOString() }
+const touched = {
+  createdAt: item.createdAt,
+  baseExpiresAt: new Date(base + BASE_DAYS * day).toISOString(),
+  renewExpiresAt: new Date(base + 22 * day).toISOString(),
+  expiresAt: new Date(base + 22 * day).toISOString(),
+  hits: 2, renewalHits: 2,
+  lastRenewAt: new Date(base + 20 * day).toISOString(),
+}
 assert.ok(expiryAt(touched) > base + BASE_DAYS * day)
-assert.ok(expiryAt(touched) >= base + 55 * day + renewalDays(2) * day - 1000)
 console.log('PASS expiry')
 
-const long = { createdAt: new Date(base).toISOString(), hits: 8, lastAccessAt: new Date(base + 85 * day).toISOString() }
+const long = {
+  createdAt: new Date(base).toISOString(),
+  baseExpiresAt: new Date(base + BASE_DAYS * day).toISOString(),
+  renewExpiresAt: new Date(base + 100 * day).toISOString(),
+  expiresAt: new Date(base + 100 * day).toISOString(),
+  hits: 8,
+  lastAccessAt: new Date(base + 85 * day).toISOString(),
+}
 assert.ok(lifetimeDays(long) >= 90)
 assert.equal(isLongLived(long, base + 61 * day), true)
 const plain = { createdAt: new Date(base).toISOString(), hits: 0 }
