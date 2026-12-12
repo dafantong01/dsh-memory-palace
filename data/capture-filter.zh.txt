@@ -73,7 +73,8 @@ plan-verb|搞
 plan-verb|修
 plan-verb|买
 plan-verb|去
-plan-verb|来ack|好
+plan-verb|来
+ack|好
 ack|好的
 ack|行
 ack|可以
