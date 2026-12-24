@@ -7,7 +7,14 @@ assert.equal(validateReminder(base, []).ok, true)
 // 非法触发/动作/文本
 assert.equal(validateReminder({ ...base, trigger: { type: 'bad' } }, []).ok, false)
 assert.equal(validateReminder({ ...base, action: 'bad' }, []).ok, false)
-assert.equal(validateReminder({ ...base, freeText: 'x'.repeat(81) }, []).ok, false)
+// 长备注完整保留（不再有 80 字上限），换行与缩进不被压扁
+const longNote = '第一段：先读取全文，确认改动。\r\n第二段：\n  - 保持缩进\n  - 不要截断\n' + '完整要求'.repeat(80)
+const longNoteNormalized = longNote.replace(/\r\n?/g, '\n').trim()
+const longValid = validateReminder({ ...base, freeText: longNote }, [])
+assert.equal(longValid.ok, true)
+assert.equal(longValid.freeText, longNoteNormalized)
+assert.ok(longValid.freeText.length > 80)
+assert.match(longValid.freeText, /\n  - 保持缩进\n/)
 // 时刻范围与整数校验
 assert.equal(validateReminder({ ...base, trigger: { type: 'time', every: 'day', at: '25:99' } }, []).ok, false)
 assert.equal(validateReminder({ ...base, trigger: { type: 'time', every: 'day', at: '07:60' } }, []).ok, false)
@@ -97,6 +104,13 @@ const samePoint = mergeByDoc([
 assert.equal(samePoint.length, 1)
 assert.match(samePoint[0].freeText, /写 C/)
 assert.match(samePoint[0].freeText, /写 D/)
+// 合并同一触发点的长备注时完整保留，不截断
+const longMerge = mergeByDoc([
+  r('long-note', { type: 'turns', everyN: 10 }, { action: 'read-full', freeText: longNoteNormalized }),
+], {}, 2e9)
+assert.equal(longMerge.length, 1)
+assert.equal(longMerge[0].freeText, longNoteNormalized)
+assert.equal(longMerge[0].freeTexts[0], longNoteNormalized)
 console.log('PASS merge')
 
 // 触发后写回状态
